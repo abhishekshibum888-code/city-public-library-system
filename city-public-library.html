@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>City Public Library - Book Catalog & Membership</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f9;
+      color: #222;
+      line-height: 1.5;
+    }
+
+    /* Dark theme */
+    body.dark-mode {
+      background-color: #181a1b;
+      color: #e8e6e3;
+    }
+
+    body.dark-mode .box {
+      background-color: #242628;
+      border-color: #3a3d40;
+    }
+
+    body.dark-mode .card {
+      background-color: #2c2f32;
+      border-color: #44474a;
+    }
+
+    body.dark-mode input,
+    body.dark-mode select {
+      background-color: #1e2022;
+      color: #e8e6e3;
+      border-color: #44474a;
+    }
+
+    /* Header */
+    header {
+      background-color: #2b5876;
+      color: white;
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-right: 15px;
+      font-size: 15px;
+    }
+
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    #themeBtn {
+      background-color: transparent;
+      border: 1px solid white;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    /* Main container */
+    .container {
+      max-width: 980px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+
+    .box {
+      background-color: white;
+      border: 1px solid #dcdcdc;
+      border-radius: 6px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #2b5876;
+      border-bottom: 1px solid #e0e0e0;
+      padding-bottom: 8px;
+    }
+
+    body.dark-mode h2 {
+      color: #7eb6df;
+      border-bottom-color: #3a3d40;
+    }
+
+    /* Search and filters */
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    input, select, button {
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    input, select {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .controls input[type="search"] {
+      flex: 2;
+      min-width: 200px;
+    }
+
+    .controls select {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    button {
+      background-color: #2b5876;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #1f4259;
+    }
+
+    button:disabled {
+      background-color: #999;
+      cursor: not-allowed;
+    }
+
+    /* Cards layout */
+    .cards-wrapper {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .card {
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      padding: 12px;
+      background-color: #fafafa;
+    }
+
+    .card h3 {
+      margin: 0 0 6px 0;
+      font-size: 16px;
+    }
+
+    .card p {
+      margin: 4px 0;
+      font-size: 13px;
+      color: #555;
+    }
+
+    body.dark-mode .card p {
+      color: #bbb;
+    }
+
+    .category-label {
+      display: inline-block;
+      background-color: #e3eef6;
+      color: #2b5876;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .in-stock {
+      color: #2e7d32;
+      font-weight: bold;
+    }
+
+    .out-stock {
+      color: #c62828;
+      font-weight: bold;
+    }
+
+    .nearest {
+      border: 2px solid #e69d00;
+    }
+
+    .fee-text {
+      font-size: 19px;
+      font-weight: bold;
+      color: #2b5876;
+      margin: 6px 0;
+    }
+
+    body.dark-mode .fee-text {
+      color: #7eb6df;
+    }
+
+    /* Forms */
+    form {
+      max-width: 400px;
+      margin-top: 15px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+    }
+
+    .error-msg {
+      color: #c62828;
+      font-size: 12px;
+      display: block;
+      margin-top: 3px;
+    }
+
+    .status-ok {
+      color: #2e7d32;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .status-err {
+      color: #c62828;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    /* Hold list */
+    #holdList {
+      padding-left: 18px;
+    }
+
+    #holdList li {
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .remove-btn {
+      background-color: #c62828;
+      padding: 3px 8px;
+      font-size: 12px;
+      margin-left: 8px;
+    }
+
+    .remove-btn:hover {
+      background-color: #9b1c1c;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      background-color: #2b5876;
+      color: white;
+      font-size: 14px;
+      margin-top: 25px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>City Public Library</h1>
+    <nav>
+      <a href="#catalog">Books</a>
+      <a href="#branches">Branches</a>
+      <a href="#membership">Membership</a>
+      <a href="#reserve">Reserve</a>
+      <button type="button" id="themeBtn">Dark Mode</button>
+    </nav>
+  </header>
+
+  <div class="container">
+
+    <!-- Book Catalog -->
+    <section class="box" id="catalog">
+      <h2>Book Catalog</h2>
+      <div class="controls">
+        <input type="search" id="searchBox" placeholder="Search book title or author...">
+        <select id="categoryFilter">
+          <option value="All">All Categories</option>
+        </select>
+        <label style="font-size: 14px;">
+          <input type="checkbox" id="availableOnly"> Available only
+        </label>
+      </div>
+      <p id="resultCount" style="font-size: 14px;"></p>
+      <div id="booksContainer" class="cards-wrapper"></div>
+    </section>
+
+    <!-- Library Branches -->
+    <section class="box" id="branches">
+      <h2>Library Branches</h2>
+      <button type="button" id="findBranchBtn">Find Nearest Branch</button>
+      <p id="locationText" style="font-size: 14px;"></p>
+      <div id="branchesContainer" class="cards-wrapper"></div>
+    </section>
+
+    <!-- Membership Registration -->
+    <section class="box" id="membership">
+      <h2>New Membership</h2>
+      <div id="plansContainer" class="cards-wrapper"></div>
+
+      <form id="registerForm" novalidate>
+        <div class="form-group">
+          <label for="userName">Full Name</label>
+          <input type="text" id="userName" placeholder="Your full name">
+          <span class="error-msg" id="errName"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="userEmail">Email</label>
+          <input type="email" id="userEmail" placeholder="name@example.com">
+          <span class="error-msg" id="errEmail"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="userPhone">Mobile Number</label>
+          <input type="tel" id="userPhone" maxlength="10" placeholder="10-digit mobile number">
+          <span class="error-msg" id="errPhone"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="userDob">Date of Birth</label>
+          <input type="date" id="userDob">
+          <span class="error-msg" id="errDob"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="planChoice">Membership Plan</label>
+          <select id="planChoice">
+            <option value="standard">Standard - Rs. 500/year</option>
+            <option value="student">Student - Rs. 250/year</option>
+            <option value="senior">Senior Citizen - Rs. 200/year</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="studentField" style="display: none;">
+          <label for="collegeId">Student ID Number</label>
+          <input type="text" id="collegeId" placeholder="Enter student ID">
+          <span class="error-msg" id="errStudent"></span>
+        </div>
+
+        <button type="submit">Create Account</button>
+        <p id="registerStatus"></p>
+      </form>
+    </section>
+
+    <!-- Book Reservation -->
+    <section class="box" id="reserve">
+      <h2>Reserve a Book</h2>
+      <form id="reserveForm" novalidate>
+        <div class="form-group">
+          <label for="memberCode">Member ID</label>
+          <input type="text" id="memberCode" placeholder="Example: LIB1234">
+        </div>
+
+        <div class="form-group">
+          <label for="bookDropdown">Choose Book</label>
+          <select id="bookDropdown"></select>
+        </div>
+
+        <div class="form-group">
+          <label for="branchDropdown">Pick-up Branch</label>
+          <select id="branchDropdown"></select>
+        </div>
+
+        <div class="form-group">
+          <label for="pickupDate">Pick-up Date</label>
+          <input type="date" id="pickupDate">
+        </div>
+
+        <button type="submit">Hold Book</button>
+        <p id="reserveStatus"></p>
+      </form>
+
+      <h3>Your Reserved Books</h3>
+      <ul id="holdList"></ul>
+    </section>
+
+  </div>
+
+  <footer>
+    City Public Library &copy; 2026
+  </footer>
+
+  <script>
+    // Books list
+    let books = [
+      { id: 1, title: "The Silent River", author: "Meera Kapoor", category: "Fiction", copies: 3 },
+      { id: 2, title: "Midnight in Lahore", author: "Arjun Sethi", category: "Fiction", copies: 2 },
+      { id: 3, title: "India After Gandhi", author: "Ramachandra Guha", category: "History", copies: 3 },
+      { id: 4, title: "The Mughal Century", author: "S. Hussain", category: "History", copies: 1 },
+      { id: 5, title: "A Brief History of Time", author: "Stephen Hawking", category: "Science", copies: 4 },
+      { id: 6, title: "Cosmos", author: "Carl Sagan", category: "Science", copies: 2 },
+      { id: 7, title: "Godan", author: "Premchand", category: "Literature", copies: 5 },
+      { id: 8, title: "Gitanjali", author: "Rabindranath Tagore", category: "Literature", copies: 3 },
+      { id: 9, title: "Quantitative Aptitude", author: "R. S. Aggarwal", category: "Competitive Exam", copies: 6 },
+      { id: 10, title: "General Knowledge Digest", author: "Manohar Pandey", category: "Competitive Exam", copies: 4 }
+    ];
+
+    // Branches list
+    let branches = [
+      { id: "central", name: "Central Library", address: "12 Civil Lines Road", seats: 120, open: 9, close: 20, lat: 28.6139, lng: 77.2090 },
+      { id: "north", name: "North Branch", address: "45 Model Town Market", seats: 60, open: 10, close: 18, lat: 28.7041, lng: 77.1025 },
+      { id: "east", name: "East Branch", address: "8 Lakeview Colony", seats: 45, open: 9, close: 17, lat: 28.6280, lng: 77.2900 },
+      { id: "south", name: "South Branch", address: "22 University Avenue", seats: 80, open: 8, close: 21, lat: 28.5355, lng: 77.2100 }
+    ];
+
+    // Membership plans
+    let plans = [
+      { name: "Standard", fee: 500, desc: "Open to all adult readers" },
+      { name: "Student", fee: 250, desc: "Discounted with valid student ID" },
+      { name: "Senior Citizen", fee: 200, desc: "For readers aged 60 and above" }
+    ];
+
+    // LocalStorage helpers
+    function readStorage(key) {
+      let item = localStorage.getItem(key);
+      return item ? JSON.parse(item) : [];
+    }
+
+    function writeStorage(key, data) {
+      localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    function checkCopiesLeft(book) {
+      let holds = readStorage("cpl_holds");
+      let reservedCount = 0;
+      for (let i = 0; i < holds.length; i++) {
+        if (holds[i].bookId === book.id) {
+          reservedCount++;
+        }
+      }
+      return book.copies - reservedCount;
+    }
+
+    // Show books in catalog
+    function showBooks() {
+      let query = document.getElementById("searchBox").value.toLowerCase().trim();
+      let category = document.getElementById("categoryFilter").value;
+      let onlyAvailable = document.getElementById("availableOnly").checked;
+
+      let container = document.getElementById("booksContainer");
+      container.innerHTML = "";
+      let totalFound = 0;
+
+      for (let i = 0; i < books.length; i++) {
+        let book = books[i];
+        let copies = checkCopiesLeft(book);
+
+        let matchCategory = (category === "All" || book.category === category);
+        let matchStock = (!onlyAvailable || copies > 0);
+        let matchSearch = book.title.toLowerCase().includes(query) || book.author.toLowerCase().includes(query);
+
+        if (matchCategory && matchStock && matchSearch) {
+          totalFound++;
+          let card = document.createElement("div");
+          card.className = "card";
+
+          let stockHtml = copies > 0
+            ? '<p class="in-stock">' + copies + ' copies available</p>'
+            : '<p class="out-stock">Currently unavailable</p>';
+
+          let btnDisabled = copies === 0 ? "disabled" : "";
+
+          card.innerHTML =
+            '<span class="category-label">' + book.category + '</span>' +
+            '<h3>' + book.title + '</h3>' +
+            '<p>By ' + book.author + '</p>' +
+            stockHtml +
+            '<button type="button" onclick="pickBook(' + book.id + ')" ' + btnDisabled + '>Reserve</button>';
+
+          container.appendChild(card);
+        }
+      }
+
+      document.getElementById("resultCount").textContent = totalFound + " book(s) shown";
+    }
+
+    function pickBook(id) {
+      document.getElementById("bookDropdown").value = id;
+      document.getElementById("reserve").scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("searchBox").addEventListener("input", showBooks);
+    document.getElementById("categoryFilter").addEventListener("change", showBooks);
+    document.getElementById("availableOnly").addEventListener("change", showBooks);
+
+    // Format 24h time to AM/PM
+    function formatHour(h) {
+      let period = h >= 12 ? "PM" : "AM";
+      let hour12 = h % 12 || 12;
+      return hour12 + ":00 " + period;
+    }
+
+    // Show branches
+    function showBranches(nearestId, distance) {
+      let container = document.getElementById("branchesContainer");
+      container.innerHTML = "";
+      let nowHour = new Date().getHours();
+
+      for (let i = 0; i < branches.length; i++) {
+        let br = branches[i];
+        let openNow = nowHour >= br.open && nowHour < br.close;
+
+        let card = document.createElement("div");
+        card.className = br.id === nearestId ? "card nearest" : "card";
+
+        let statusHtml = openNow
+          ? '<p class="in-stock">Open now</p>'
+          : '<p class="out-stock">Closed</p>';
+
+        let distHtml = br.id === nearestId
+          ? '<p><strong>' + distance.toFixed(1) + ' km away</strong></p>'
+          : '';
+
+        card.innerHTML =
+          '<h3>' + br.name + '</h3>' +
+          '<p>' + br.address + '</p>' +
+          '<p>Seats: ' + br.seats + '</p>' +
+          '<p>Hours: ' + formatHour(br.open) + ' - ' + formatHour(br.close) + '</p>' +
+          statusHtml +
+          distHtml;
+
+        container.appendChild(card);
+      }
+    }
+
+    // Distance calculation
+    function getDistance(lat1, lon1, lat2, lon2) {
+      let rad = Math.PI / 180;
+      let dLat = (lat2 - lat1) * rad;
+      let dLon = (lon2 - lon1) * rad;
+      let a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return 6371 * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    document.getElementById("findBranchBtn").addEventListener("click", function () {
+      let locText = document.getElementById("locationText");
+      if (!navigator.geolocation) {
+        locText.textContent = "Location feature is not supported in this browser.";
+        return;
+      }
+
+      locText.textContent = "Checking your location...";
+      navigator.geolocation.getCurrentPosition(function (position) {
+        let lat = position.coords.latitude;
+        let lng = position.coords.longitude;
+
+        let nearest = branches[0];
+        let shortest = getDistance(lat, lng, branches[0].lat, branches[0].lng);
+
+        for (let i = 1; i < branches.length; i++) {
+          let dist = getDistance(lat, lng, branches[i].lat, branches[i].lng);
+          if (dist < shortest) {
+            shortest = dist;
+            nearest = branches[i];
+          }
+        }
+
+        locText.textContent = "Closest branch: " + nearest.name + " (" + shortest.toFixed(1) + " km)";
+        showBranches(nearest.id, shortest);
+        document.getElementById("branchDropdown").value = nearest.id;
+      }, function () {
+        locText.textContent = "Could not get location. Please choose a branch manually.";
+      });
+    });
+
+    // Toggle student ID input
+    document.getElementById("planChoice").addEventListener("change", function () {
+      let field = document.getElementById("studentField");
+      field.style.display = this.value === "student" ? "block" : "none";
+    });
+
+    function getAge(dobVal) {
+      let birth = new Date(dobVal);
+      let today = new Date();
+      let age = today.getFullYear() - birth.getFullYear();
+      let monthDiff = today.getMonth() - birth.getMonth();
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+        age--;
+      }
+      return age;
+    }
+
+    // Handle registration
+    document.getElementById("registerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      document.getElementById("errName").textContent = "";
+      document.getElementById("errEmail").textContent = "";
+      document.getElementById("errPhone").textContent = "";
+      document.getElementById("errDob").textContent = "";
+      document.getElementById("errStudent").textContent = "";
+
+      let status = document.getElementById("registerStatus");
+      status.textContent = "";
+
+      let name = document.getElementById("userName").value.trim();
+      let email = document.getElementById("userEmail").value.trim().toLowerCase();
+      let phone = document.getElementById("userPhone").value.trim();
+      let dob = document.getElementById("userDob").value;
+      let plan = document.getElementById("planChoice").value;
+      let studentId = document.getElementById("collegeId").value.trim();
+
+      let isOk = true;
+
+      if (!/^[A-Za-z ]{3,40}$/.test(name)) {
+        document.getElementById("errName").textContent = "Please enter a valid name (3 to 40 letters).";
+        isOk = false;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        document.getElementById("errEmail").textContent = "Please enter a valid email address.";
+        isOk = false;
+      }
+
+      if (!/^[6-9]\d{9}$/.test(phone)) {
+        document.getElementById("errPhone").textContent = "Enter a 10-digit mobile number starting with 6-9.";
+        isOk = false;
+      }
+
+      if (!dob) {
+        document.getElementById("errDob").textContent = "Please select your date of birth.";
+        isOk = false;
+      } else {
+        let age = getAge(dob);
+        if (age < 5) {
+          document.getElementById("errDob").textContent = "Minimum age to join is 5 years.";
+          isOk = false;
+        } else if (plan === "senior" && age < 60) {
+          document.getElementById("errDob").textContent = "Senior Citizen plan requires age 60 or above.";
+          isOk = false;
+        }
+      }
+
+      if (plan === "student" && !/^[A-Za-z0-9-]{4,15}$/.test(studentId)) {
+        document.getElementById("errStudent").textContent = "Enter a valid Student ID (4 to 15 characters).";
+        isOk = false;
+      }
+
+      if (!isOk) return;
+
+      let members = readStorage("cpl_members");
+      for (let i = 0; i < members.length; i++) {
+        if (members[i].email === email) {
+          status.className = "status-err";
+          status.textContent = "This email is already registered. Your Member ID is " + members[i].id;
+          return;
+        }
+      }
+
+      let memberId = "LIB" + Math.floor(1000 + Math.random() * 9000);
+      members.push({ id: memberId, name: name, email: email, phone: phone, plan: plan });
+      writeStorage("cpl_members", members);
+
+      status.className = "status-ok";
+      status.textContent = "Account created! Your Member ID is " + memberId;
+      document.getElementById("memberCode").value = memberId;
+
+      this.reset();
+      document.getElementById("studentField").style.display = "none";
+    });
+
+    // Set valid dates for book pickup (today to +7 days)
+    function setPickupDates() {
+      let today = new Date();
+      let maxDate = new Date();
+      maxDate.setDate(today.getDate() + 7);
+
+      let input = document.getElementById("pickupDate");
+      input.min = today.toISOString().split("T")[0];
+      input.max = maxDate.toISOString().split("T")[0];
+    }
+
+    // Handle book hold form
+    document.getElementById("reserveForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      let code = document.getElementById("memberCode").value.trim().toUpperCase();
+      let bookId = Number(document.getElementById("bookDropdown").value);
+      let branchId = document.getElementById("branchDropdown").value;
+      let date = document.getElementById("pickupDate").value;
+      let status = document.getElementById("reserveStatus");
+
+      let members = readStorage("cpl_members");
+      let exists = members.some(function (m) { return m.id === code; });
+
+      if (!exists) {
+        status.className = "status-err";
+        status.textContent = "Member ID not found. Please register first.";
+        return;
+      }
+
+      if (!date) {
+        status.className = "status-err";
+        status.textContent = "Please pick a date within the next 7 days.";
+        return;
+      }
+
+      let chosenBook = books.find(function (b) { return b.id === bookId; });
+      if (checkCopiesLeft(chosenBook) <= 0) {
+        status.className = "status-err";
+        status.textContent = "No copies left for this book.";
+        return;
+      }
+
+      let holds = readStorage("cpl_holds");
+      let duplicate = holds.some(function (h) {
+        return h.memberId === code && h.bookId === bookId;
+      });
+
+      if (duplicate) {
+        status.className = "status-err";
+        status.textContent = "You already have a hold on this book.";
+        return;
+      }
+
+      holds.push({
+        id: Date.now(),
+        memberId: code,
+        bookId: bookId,
+        branchId: branchId,
+        date: date
+      });
+      writeStorage("cpl_holds", holds);
+
+      status.className = "status-ok";
+      status.textContent = 'Reserved "' + chosenBook.title + '" for pick-up on ' + date + '.';
+      showHolds();
+      showBooks();
+    });
+
+    // Display active holds
+    function showHolds() {
+      let holds = readStorage("cpl_holds");
+      let list = document.getElementById("holdList");
+      list.innerHTML = "";
+
+      if (holds.length === 0) {
+        list.innerHTML = "<li>No books reserved yet.</li>";
+        return;
+      }
+
+      for (let i = 0; i < holds.length; i++) {
+        let item = holds[i];
+        let book = books.find(function (b) { return b.id === item.bookId; });
+        let branch = branches.find(function (br) { return br.id === item.branchId; });
+
+        let li = document.createElement("li");
+        li.innerHTML =
+          '<strong>' + book.title + '</strong> at ' + branch.name + ' (Pick up: ' + item.date + ', ID: ' + item.memberId + ')' +
+          '<button type="button" class="remove-btn" onclick="deleteHold(' + item.id + ')">Cancel</button>';
+        list.appendChild(li);
+      }
+    }
+
+    function deleteHold(id) {
+      let holds = readStorage("cpl_holds");
+      let filtered = holds.filter(function (h) { return h.id !== id; });
+      writeStorage("cpl_holds", filtered);
+      showHolds();
+      showBooks();
+    }
+
+    // Dark mode button
+    document.getElementById("themeBtn").addEventListener("click", function () {
+      document.body.classList.toggle("dark-mode");
+      let dark = document.body.classList.contains("dark-mode");
+      this.textContent = dark ? "Light Mode" : "Dark Mode";
+      localStorage.setItem("cpl_theme", dark ? "dark" : "light");
+    });
+
+    // Initial setup on page load
+    window.onload = function () {
+      // Fill categories
+      let catBox = document.getElementById("categoryFilter");
+      let seen = [];
+      for (let i = 0; i < books.length; i++) {
+        if (!seen.includes(books[i].category)) {
+          seen.push(books[i].category);
+          let opt = document.createElement("option");
+          opt.value = books[i].category;
+          opt.textContent = books[i].category;
+          catBox.appendChild(opt);
+        }
+      }
+
+      // Fill book dropdown
+      let bookBox = document.getElementById("bookDropdown");
+      for (let i = 0; i < books.length; i++) {
+        let opt = document.createElement("option");
+        opt.value = books[i].id;
+        opt.textContent = books[i].title;
+        bookBox.appendChild(opt);
+      }
+
+      // Fill branch dropdown
+      let branchBox = document.getElementById("branchDropdown");
+      for (let i = 0; i < branches.length; i++) {
+        let opt = document.createElement("option");
+        opt.value = branches[i].id;
+        opt.textContent = branches[i].name;
+        branchBox.appendChild(opt);
+      }
+
+      // Fill plan cards
+      let plansBox = document.getElementById("plansContainer");
+      for (let i = 0; i < plans.length; i++) {
+        let card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML =
+          '<h3>' + plans[i].name + '</h3>' +
+          '<div class="fee-text">Rs. ' + plans[i].fee + ' / year</div>' +
+          '<p>' + plans[i].desc + '</p>';
+        plansBox.appendChild(card);
+      }
+
+      if (localStorage.getItem("cpl_theme") === "dark") {
+        document.body.classList.add("dark-mode");
+        document.getElementById("themeBtn").textContent = "Light Mode";
+      }
+
+      setPickupDates();
+      showBooks();
+      showBranches();
+      showHolds();
+    };
+  </script>
+</body>
+</html>
